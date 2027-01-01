@@ -53,6 +53,19 @@ def test_ways_to_split(goa, options, asha, ravi):
     assert "Own share: ₹0.00" in goa("member", "Goa", "Meera")[1]
 
 
+def test_settle_all(goa):
+    goa("spend", "Goa", "Hotel", "300", "Asha")
+    assert goa("settle-all", "Goa", "--on", "2026-01-12")[1].splitlines() == [
+        "Added p5: Ravi paid Asha ₹100.00",
+        "Added p6: Meera paid Asha ₹100.00",
+    ]
+    assert goa("settle-all", "Goa")[1] == "Everyone is settled up"
+    goa("leave", "Goa", "Ravi")
+    goa("correct", "Goa", "e4", "600")
+    assert "Ravi paid Asha ₹100.00" in goa("settle-all", "Goa")[1]
+    assert goa("settle", "Goa")[1] == "Everyone is settled up"
+
+
 def test_correct_and_delete(goa):
     goa("spend", "Goa", "Hotel", "300", "Asha")
     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"
