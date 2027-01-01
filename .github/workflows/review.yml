@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: PiyushShips/sentinel-pr
-          ref: b93d28725761356cf17fdf9aaef0f332ea23fac8
+          ref: bda0d1cec9f6095af06cc6a1eaf7de3df12b50d2
           persist-credentials: false
           sparse-checkout: sentinelpr
 
