@@ -68,6 +68,14 @@ def record_payment(
     return payment
 
 
+def settle_all(group: Group, paid_on: date) -> list[Payment]:
+    """Record every suggested payment, so that all balances become zero."""
+    return [
+        record_payment(group, item.from_member, item.to_member, item.amount, paid_on)
+        for item in suggest_payments(group)
+    ]
+
+
 def delete_payment(group: Group, payment_id: str) -> Payment:
     """Remove a payment recorded by mistake and return it."""
     for payment in group.payments:

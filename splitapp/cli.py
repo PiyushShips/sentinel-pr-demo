@@ -18,10 +18,10 @@ from splitapp.reports import (
     settle_report,
     spending_report,
 )
-from splitapp.settle import delete_payment, record_payment
+from splitapp.settle import delete_payment, record_payment, settle_all
 from splitapp.splits import split_by_parts, split_by_percent, split_equally, split_exactly
 from splitapp.storage import load_groups, save_groups
-from splitapp.validation import CATEGORIES
+from splitapp.validation import CATEGORIES, require_member
 
 type Command = Callable[[list[Group], argparse.Namespace], str]
 
@@ -91,6 +91,17 @@ def _pay(groups: list[Group], args: argparse.Namespace) -> str:
     amount = parse_amount(args.amount)
     payment = record_payment(group, sender.id, receiver.id, amount, _parse_date(args.on))
     return f"Added {payment.id}: {sender.name} paid {receiver.name} {format_amount(amount)}"
+
+
+def _settle_all(groups: list[Group], args: argparse.Namespace) -> str:
+    group = find_group(groups, args.group)
+    lines = []
+    for payment in settle_all(group, _parse_date(args.on)):
+        sender = require_member(group, payment.from_member)
+        receiver = require_member(group, payment.to_member)
+        amount = format_amount(payment.amount)
+        lines.append(f"Added {payment.id}: {sender.name} paid {receiver.name} {amount}")
+    return "\n".join(lines) or "Everyone is settled up"
 
 
 def _delete(groups: list[Group], args: argparse.Namespace) -> str:
@@ -199,6 +210,9 @@ def _build_parser() -> argparse.ArgumentParser:
     pay.add_argument("receiver")
     pay.add_argument("amount")
     pay.add_argument("--on", metavar="DATE", help="YYYY-MM-DD, today if left out")
+
+    settle = command("settle-all", "Record all the suggested payments", _settle_all, True)
+    settle.add_argument("--on", metavar="DATE", help="YYYY-MM-DD, today if left out")
 
     delete = command("delete", "Delete an expense or a payment", _delete, True)
     delete.add_argument("item", help="ID such as e4 or p5")
