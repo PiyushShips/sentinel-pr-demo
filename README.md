@@ -31,3 +31,5 @@ uv run --no-project --python 3.13 --with "pytest>=9,<10" python -m pytest
 ## See one month
 
 `month Goa 2026-01-15` shows the spending of January 2026. Without a date it shows the current month.
+
+The report has the same totals by category as `spending`.
