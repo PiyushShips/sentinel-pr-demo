@@ -1,6 +1,6 @@
 """Suggest and record the payments that bring a group back to zero."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 
 from splitapp.balances import net_balances
@@ -68,11 +68,31 @@ def record_payment(
     return payment
 
 
+def change_payment(group: Group, payment_id: str, amount: int) -> Payment:
+    """Correct the amount of a payment, within the limits of a new one."""
+    require_positive(amount)
+    old = find_payment(group, payment_id)
+    balances = net_balances(group)
+    if amount > -balances[old.from_member]:
+        raise InvalidInputError("The sender doesn't owe that much")
+    if amount > balances[old.to_member]:
+        raise InvalidInputError("The receiver isn't owed that much")
+    new = replace(old, amount=amount)
+    group.payments[group.payments.index(old)] = new
+    return new
+
+
 def delete_payment(group: Group, payment_id: str) -> Payment:
     """Remove a payment recorded by mistake and return it."""
+    payment = find_payment(group, payment_id)
+    group.payments.remove(payment)
+    return payment
+
+
+def find_payment(group: Group, payment_id: str) -> Payment:
+    """Return one payment by its ID."""
     for payment in group.payments:
         if payment.id == payment_id:
-            group.payments.remove(payment)
             return payment
     raise NotFoundError(f"No payment {payment_id!r} in {group.name}")
 

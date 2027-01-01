@@ -56,7 +56,8 @@ def test_ways_to_split(goa, options, asha, ravi):
 def test_correct_and_delete(goa):
     goa("spend", "Goa", "Hotel", "300", "Asha")
     assert goa("correct", "Goa", "e4", "600")[1] == "e4 is now ₹600.00, split equally"
-    goa("pay", "Goa", "Ravi", "Asha", "200")
+    goa("pay", "Goa", "Ravi", "Asha", "50")
+    assert goa("correct", "Goa", "p5", "100")[1] == "p5 is now ₹100.00"
     assert goa("delete", "Goa", "p5")[1] == "Deleted payment p5"
     assert goa("delete", "Goa", "e4")[1] == "Deleted expense e4"
     assert goa("history", "Goa")[1] == "Nothing recorded yet"

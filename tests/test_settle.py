@@ -8,7 +8,13 @@ from splitapp.errors import InvalidInputError, NotFoundError
 from splitapp.expenses import add_expense, delete_expense
 from splitapp.groups import create_group, remove_member
 from splitapp.models import Share
-from splitapp.settle import Suggestion, delete_payment, record_payment, suggest_payments
+from splitapp.settle import (
+    Suggestion,
+    change_payment,
+    delete_payment,
+    record_payment,
+    suggest_payments,
+)
 from splitapp.splits import split_equally
 
 DAY = date(2026, 1, 10)
@@ -94,6 +100,19 @@ def test_payment_cannot_be_more_than_the_receiver_is_owed(trip):
 def test_unknown_member_cannot_pay(hotel_trip):
     with pytest.raises(NotFoundError):
         record_payment(hotel_trip, "m9", "m1", 1, DAY)
+
+
+def test_change_payment(hotel_trip):
+    payment = record_payment(hotel_trip, "m2", "m1", 40_000, DAY)
+    changed = change_payment(hotel_trip, payment.id, 50_000)
+    assert hotel_trip.payments == [changed]
+    assert changed.id == payment.id
+    assert member_balance(hotel_trip, "m2") == -50_000
+    for amount in (0, 100_001):
+        with pytest.raises(InvalidInputError):
+            change_payment(hotel_trip, payment.id, amount)
+    with pytest.raises(NotFoundError):
+        change_payment(hotel_trip, "p9", 100)
 
 
 def test_delete_payment(hotel_trip):
