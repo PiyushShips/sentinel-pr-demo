@@ -27,3 +27,7 @@ You need [uv](https://docs.astral.sh/uv/).
 uv run --no-project --python 3.13 python -m splitapp.cli --help
 uv run --no-project --python 3.13 --with "pytest>=9,<10" python -m pytest
 ```
+
+## Record every payment at once
+
+`settle-all Goa` records each payment that `settle` suggests.
