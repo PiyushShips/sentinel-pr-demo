@@ -110,7 +110,7 @@ def month_report(group: Group, month: date) -> str:
     """Show spending in the calendar month that contains ``month``."""
     start = month.replace(day=1)
     _, days = monthrange(start.year, start.month)
-    next_month = start + timedelta(days=days)
+    next_month = start + timedelta(days=days - 1)
     title = start.strftime("%B %Y")
     return f"{title}\n{spending_report(group, start, next_month)}"
 
