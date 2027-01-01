@@ -15,6 +15,7 @@ from splitapp.reports import (
     balance_report,
     history_report,
     member_report,
+    month_report,
     settle_report,
     spending_report,
 )
@@ -105,6 +106,11 @@ def _spending(groups: list[Group], args: argparse.Namespace) -> str:
     first = _parse_date(args.first, date.min)
     last = _parse_date(args.last, date.max)
     return spending_report(group, first, last)
+
+
+def _month(groups: list[Group], args: argparse.Namespace) -> str:
+    group = find_group(groups, args.group)
+    return month_report(group, _parse_date(args.date))
 
 
 def _member(groups: list[Group], args: argparse.Namespace) -> str:
@@ -210,6 +216,8 @@ def _build_parser() -> argparse.ArgumentParser:
     spending = command("spending", "Show spending by category and month", _spending, False)
     spending.add_argument("--from", dest="first", metavar="DATE", help="first date to include")
     spending.add_argument("--to", dest="last", metavar="DATE", help="last date to include")
+    month = command("month", "Show spending in one calendar month", _month, False)
+    month.add_argument("date", nargs="?", help="any date in the month, today if left out")
     return parser
 
 

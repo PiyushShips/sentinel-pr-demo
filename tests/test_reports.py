@@ -7,6 +7,7 @@ from splitapp.reports import (
     category_totals,
     history_report,
     member_report,
+    month_report,
     monthly_totals,
     settle_report,
     spending_report,
@@ -75,6 +76,15 @@ def test_spending_report(hotel_trip):
         "  2026-01: ₹3,000.00",
         "  2026-02: ₹900.00",
     ]
+
+
+def test_month_report(hotel_trip):
+    add_more(hotel_trip)
+    assert month_report(hotel_trip, date(2025, 12, 5)).splitlines()[:2] == [
+        "December 2025",
+        "Total: ₹300.00",
+    ]
+    assert month_report(hotel_trip, date(2026, 3, 31)) == "March 2026\nNo expenses"
 
 
 def test_member_report(hotel_trip):
