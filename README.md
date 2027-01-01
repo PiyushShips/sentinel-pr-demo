@@ -31,3 +31,5 @@ uv run --no-project --python 3.13 --with "pytest>=9,<10" python -m pytest
 ## Record every payment at once
 
 `settle-all Goa` records each payment that `settle` suggests.
+
+Use `--on` to set the date.
