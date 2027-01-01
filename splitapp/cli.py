@@ -18,7 +18,7 @@ from splitapp.reports import (
     settle_report,
     spending_report,
 )
-from splitapp.settle import delete_payment, record_payment
+from splitapp.settle import change_payment, delete_payment, record_payment
 from splitapp.splits import split_by_parts, split_by_percent, split_equally, split_exactly
 from splitapp.storage import load_groups, save_groups
 from splitapp.validation import CATEGORIES
@@ -80,7 +80,11 @@ def _spend(groups: list[Group], args: argparse.Namespace) -> str:
 
 def _correct(groups: list[Group], args: argparse.Namespace) -> str:
     group = find_group(groups, args.group)
-    expense = change_amount(group, args.expense, parse_amount(args.amount))
+    amount = parse_amount(args.amount)
+    if args.item.startswith("p"):
+        payment = change_payment(group, args.item, amount)
+        return f"{payment.id} is now {format_amount(payment.amount)}"
+    expense = change_amount(group, args.item, amount)
     return f"{expense.id} is now {format_amount(expense.amount)}, split equally"
 
 
@@ -190,8 +194,8 @@ def _build_parser() -> argparse.ArgumentParser:
     split.add_argument("--percent", action="append", metavar="NAME=N", help="such as Asha=62.5")
     split.add_argument("--exact", action="append", metavar="NAME=N", help="such as Asha=450")
 
-    correct = command("correct", "Change an amount and split it equally", _correct, True)
-    correct.add_argument("expense", help="ID such as e4")
+    correct = command("correct", "Change the amount of an expense or a payment", _correct, True)
+    correct.add_argument("item", help="ID such as e4, which is split equally, or p5")
     correct.add_argument("amount")
 
     pay = command("pay", "Record a payment between members", _pay, True)
