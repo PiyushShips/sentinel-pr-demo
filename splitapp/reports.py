@@ -1,7 +1,8 @@
 """Turn the data of a group into totals and readable text."""
 
+from calendar import monthrange
 from collections.abc import Callable, Iterable
-from datetime import date
+from datetime import date, timedelta
 
 from splitapp.balances import net_balances, total_paid, total_share
 from splitapp.expenses import expenses_between
@@ -103,6 +104,15 @@ def member_report(group: Group, member_id: str) -> str:
             f"  Balance: {format_amount(balance)}",
         ]
     )
+
+
+def month_report(group: Group, month: date) -> str:
+    """Show spending in the calendar month that contains ``month``."""
+    start = month.replace(day=1)
+    _, days = monthrange(start.year, start.month)
+    next_month = start + timedelta(days=days)
+    title = start.strftime("%B %Y")
+    return f"{title}\n{spending_report(group, start, next_month)}"
 
 
 def _name(group: Group, member_id: str) -> str:
