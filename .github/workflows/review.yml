@@ -1,0 +1,57 @@
+# Reviews each pull request and comments on it. It never checks out or runs the pull request.
+name: SentinelPR
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: sentinelpr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    # Drafts and forks are skipped.
+    if: >-
+      github.event.pull_request.draft == false &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # The agent, at one fixed commit. Its test cases and answers are left out.
+      - name: Get the agent
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: PiyushShips/sentinel-pr
+          ref: b93d28725761356cf17fdf9aaef0f332ea23fac8
+          persist-credentials: false
+          sparse-checkout: sentinelpr
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.17"
+          enable-cache: false
+
+      - name: Install the packages
+        run: uv sync --locked --no-dev
+
+      - name: Review
+        run: uv run --no-sync python -m sentinelpr.github_review
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          SENTINELPR_RESULTS: ${{ runner.temp }}/results
+
+      - name: Save the result
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sentinelpr-result-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results
+          if-no-files-found: ignore
