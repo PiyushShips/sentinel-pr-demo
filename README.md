@@ -7,7 +7,7 @@ The code here is `splitapp`, a small app for sharing the costs of a trip. The ap
 ## What happens on a pull request
 
 1. Opening or updating a pull request starts the agent.
-2. It reads the title, the description and the changed lines. It never runs the code.
+2. It reads the title, the description and the changed lines. It can also read other files of the project and search them. It never runs the code.
 3. It comments on the lines where it sees a problem. If it suggests code, a person with write access can commit it with one click. Suggestions are not tested.
 4. It writes one summary, and edits it after each update.
 
