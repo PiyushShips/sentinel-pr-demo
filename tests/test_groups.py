@@ -69,6 +69,15 @@ def test_find_by_name(trip):
         find_by_name(trip, "Kabir")
 
 
+def test_find_by_the_start_of_a_name(trip):
+    add_member(trip, "Ravindra")
+    assert find_by_name(trip, "me").id == "m3"
+    assert find_by_name(trip, "ravi").id == "m2"
+    assert find_by_name(trip, "Ravin").name == "Ravindra"
+    with pytest.raises(InvalidInputError):
+        find_by_name(trip, "Rav")
+
+
 def test_find_group(trip):
     assert find_group([create_group("g2", "Flat", ["Asha"]), trip], " goa  TRIP ") is trip
     with pytest.raises(NotFoundError):
