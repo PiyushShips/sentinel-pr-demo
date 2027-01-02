@@ -3,7 +3,7 @@
 from collections.abc import Iterable
 
 from splitapp.balances import member_balance
-from splitapp.errors import DuplicateError, NotFoundError, NotSettledError
+from splitapp.errors import DuplicateError, InvalidInputError, NotFoundError, NotSettledError
 from splitapp.models import Group, Member
 from splitapp.validation import clean_name, require_active
 
@@ -54,11 +54,21 @@ def rename_member(group: Group, member_id: str, new_name: str) -> Member:
 
 
 def find_by_name(group: Group, name: str) -> Member:
-    """Return the member with this name, including one who has left."""
-    member = _find(group, clean_name(name))
-    if member is None:
+    """Return the member with this name, or the only one whose name starts with it."""
+    wanted = clean_name(name).casefold()
+    matches = []
+    for member in group.active_members():
+        known = member.name.casefold()
+        if known == wanted:
+            return member
+        if known.startswith(wanted):
+            matches.append(member)
+    if not matches:
         raise NotFoundError(f"Nobody called {name!r} in {group.name}")
-    return member
+    if len(matches) > 1:
+        names = ", ".join(member.name for member in matches)
+        raise InvalidInputError(f"{name!r} could be any of: {names}")
+    return matches[0]
 
 
 def find_group(groups: Iterable[Group], name: str) -> Group:
